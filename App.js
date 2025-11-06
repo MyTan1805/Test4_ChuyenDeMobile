@@ -9,13 +9,13 @@ import {
 } from 'react-native';
 
 const buttonLayout = [
-  ['1', '2', '3', '/'],
+  ['1', '2', '3', '+'],
   ['4', '5', '6', '-'],
   ['7', '8', '9', 'X'],
-  ['.', '0', '+', '÷'],
+  ['.', '0', '%', '÷'],
 ];
 
-const operators = ['/', '-', 'X', '÷', '+'];
+const operators = ['+', '-', 'X', '÷', '%'];
 
 export default function App() {
   const [displayValue, setDisplayValue] = useState('0');
@@ -23,6 +23,18 @@ export default function App() {
   const [operator, setOperator] = useState(null);
   const [isNewNumber, setIsNewNumber] = useState(true);
 
+  const handlePercentInput = () => {
+    if (operator && previousValue !== null) {
+      handleOperatorInput('%');
+    } 
+    else {
+      const currentValue = parseFloat(displayValue);
+      const result = currentValue / 100;
+      setDisplayValue(String(result));
+      setIsNewNumber(true); 
+    }
+  };
+  
   const handleNumberInput = (num) => {
     if (isNewNumber) {
       setDisplayValue(num);
@@ -40,14 +52,11 @@ export default function App() {
   };
 
   const handleOperatorInput = (op) => {
-    // Lấy giá trị hiện tại trên màn hình
     const currentValue = parseFloat(displayValue);
     
-    // Nếu chưa có giá trị trước đó, gán giá trị hiện tại làm giá trị trước đó
     if (previousValue === null) {
       setPreviousValue(currentValue);
     } 
-    // Nếu đã có phép tính đang chờ, thực hiện nó
     else if (operator) {
       const result = calculate(previousValue, currentValue, operator);
       setDisplayValue(String(result));
@@ -64,14 +73,14 @@ export default function App() {
     setOperator(null);
     setIsNewNumber(true);
   };
-
+  
   const calculate = (val1, val2, op) => {
     switch (op) {
       case '+': return val1 + val2;
       case '-': return val1 - val2;
       case 'X': return val1 * val2;
-      case '/':
       case '÷': return val2 === 0 ? 'Error' : val1 / val2;
+      case '%': return val1 % val2; // Logic chia lấy dư vẫn ở đây
       default: return val2;
     }
   };
@@ -88,10 +97,17 @@ export default function App() {
     setIsNewNumber(true);
   };
 
+  // --- THAY ĐỔI: Cập nhật hàm điều phối ---
   const handleButtonPress = (label) => {
     if (!isNaN(label) || label === '.') {
       label === '.' ? handleDecimalInput() : handleNumberInput(label);
-    } else if (operators.includes(label)) {
+    } 
+    // Bắt riêng trường hợp nút '%'
+    else if (label === '%') {
+      handlePercentInput();
+    } 
+    // Các toán tử còn lại đi theo luồng cũ
+    else if (operators.includes(label)) {
       handleOperatorInput(label);
     } else if (label === 'Answer') {
       handleCalculate();
@@ -172,7 +188,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: 24,
-    color: 'white',
+    color: '#ecececff',
     fontWeight: 'bold',
   },
   displayContainer: {
@@ -222,14 +238,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   deleteAnswerButton: {
-    flex: 4, // Chiếm 4 phần không gian
+    flex: 4, 
     backgroundColor: '#49a8e1',
   },
-  // Style MỚI cho khoảng trống
   spacer: {
-    flex: 1, // Chiếm 1 phần không gian
+    flex: 1, 
   },
-  // Style MỚI cho các nút trong lưới 4x4
   gridButton: {
     flex: 1,
     marginRight: 2,
